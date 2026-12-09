@@ -10,7 +10,8 @@ Each concern is handled by a dedicated agent (`agents/`), all implementing a com
 
 | Agent | Responsibility |
 | --- | --- |
-| `requirement_agent` | Validates and normalizes user trip inputs |
+| `requirement_agent` | Validates and normalizes user trip inputs (deterministic, no LLM call) |
+| `planner_agent` | Records the parallel research execution plan onto state for traceability |
 | `realtime_research_agent` | Pulls live destination/hotel/food/transport/weather research (Tavily, OpenWeather) |
 | `destination_agent` | Destination overview, customs, advisories |
 | `hotel_agent` | Hotel recommendations |
@@ -19,9 +20,11 @@ Each concern is handled by a dedicated agent (`agents/`), all implementing a com
 | `transport_agent` | Intercity/local transport plan |
 | `weather_agent` | Weather summary for travel dates |
 | `budget_agent` | Budget breakdown by category |
+| `itinerary_agent` | Assembles the day-wise itinerary from attractions/restaurants |
 | `reviewer_agent` | Sanity-checks the assembled itinerary (budget, timing, distances, coverage) |
+| `formatter_agent` | Renders the final itinerary as Markdown |
 
-Agents are intended to be orchestrated as a LangGraph graph, sharing a single `state` dict that accumulates each agent's output.
+The workflow is wired as a LangGraph graph (`graph.py`, `build_graph()`): `requirement -> planner -> realtime_research -> parallel_execution (destination/budget/hotel/restaurant/transport/weather/attraction, run concurrently via a thread pool) -> itinerary -> review -> formatter`. All agents share a single `TripState` dict (`state.py`) that accumulates each agent's output.
 
 ## Project status
 
@@ -30,9 +33,10 @@ The following pieces are referenced by the agents but not yet implemented in thi
 - `tools/geo.py` (`estimate_route`)
 - `tools/tavily_research.py` (`research_indian_destination`)
 - `tools/weather_api.py` (`get_weather_forecast`)
-- `tools/budget.py` (`get_budget_breakdown`)
-- `utils/validators.py` (`validate_required_fields`)
-- A top-level entry point / LangGraph graph wiring the agents together
+- `tools/itinerary_builder.py` (`build_itinerary`)
+- A top-level entry point (e.g. `main.py`) that invokes `build_graph()` and runs the compiled graph
+
+Implemented so far: all agents, `graph.py` wiring, `state.py` (`TripState`), `tools/budget.py`, `utils/validators.py`, `utils/llm.py`.
 
 ## Setup
 
