@@ -26,6 +26,9 @@ output/
 .vscode/
 .idea/
 
+# Claude Code local settings
+.claude/settings.local.json
+
 # OS
 .DS_Store
 Thumbs.db

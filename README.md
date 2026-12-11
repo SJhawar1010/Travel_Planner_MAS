@@ -2,7 +2,7 @@
 
 A multi-agent system (MAS) for building Indian travel itineraries, built with LangChain / LangGraph and powered by Groq-hosted LLMs, with live research via Tavily and weather data via OpenWeather.
 
-> **Status:** Work in progress. The agent graph, tools, and validators are still being built out — see [Project Status](#project-status) below.
+> **Status:** Functional end-to-end. Run `python app.py` to generate an itinerary from the CLI — see [Project Status](#project-status) below.
 
 ## Architecture
 
@@ -28,15 +28,13 @@ The workflow is wired as a LangGraph graph (`graph.py`, `build_graph()`): `requi
 
 ## Project status
 
-The following pieces are referenced by the agents but not yet implemented in this repo:
+All core pieces are implemented:
 
-- `tools/geo.py` (`estimate_route`)
-- `tools/tavily_research.py` (`research_indian_destination`)
-- `tools/weather_api.py` (`get_weather_forecast`)
-- `tools/itinerary_builder.py` (`build_itinerary`)
-- A top-level entry point (e.g. `main.py`) that invokes `build_graph()` and runs the compiled graph
-
-Implemented so far: all agents, `graph.py` wiring, `state.py` (`TripState`), `tools/budget.py`, `utils/validators.py`, `utils/llm.py`.
+- All agents (`agents/`) and the `graph.py` wiring
+- `state.py` (`TripState`)
+- `tools/budget.py`, `tools/geo.py`, `tools/tavily_research.py`, `tools/weather_api.py`, `tools/itinerary_builder.py`
+- `utils/validators.py`, `utils/llm.py`
+- `app.py` — the CLI entry point that collects trip inputs, invokes `build_graph()`, and saves the generated itinerary to `output/`
 
 ## Setup
 
@@ -65,6 +63,16 @@ Implemented so far: all agents, `graph.py` wiring, `state.py` (`TripState`), `to
    - `TAVILY_API_KEY` — [Tavily](https://tavily.com/)
    - `OPENWEATHER_API_KEY` — [OpenWeatherMap](https://openweathermap.org/api)
    - `MODEL_NAME` — defaults to `openai/gpt-oss-120b`
+
+## Usage
+
+Run the CLI and answer the prompts (destination, dates, budget, preferences, etc.):
+
+```bash
+python app.py
+```
+
+The generated itinerary is printed to the console and saved as Markdown under `output/`.
 
 ## Configuration
 
